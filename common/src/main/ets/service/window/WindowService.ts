@@ -603,6 +603,9 @@ export class WindowService {
   }
 
   public setWinOrientation(orientation: window.Orientation): void {
+    if (orientation === window.Orientation.FOLLOW_DESKTOP && PickerUtils.isPortraitPinnedTablet()) {
+      orientation = window.Orientation.PORTRAIT;
+    }
     if (this.isWindowRotationChangeLocked) {
       HiLog.i(TAG, 'rot locked in immersive');
       return;

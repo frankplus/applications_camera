@@ -18,6 +18,7 @@ import lazy { WindowDirection } from '../../utils/WindowDirection';
 import window from '@ohos.window';
 import lazy { PickerWindowType } from '../../component/picker/PickerWindowType';
 import lazy { WindowActionType } from '../../redux/actions/WindowActionType';
+import lazy { PickerUtils } from '../../utils/PickerUtils';
 
 const PREFIX: string = 'WINDOW_ACTION_';
 
@@ -54,7 +55,8 @@ export class WindowAction {
     return {
       isEvent: true,
       type: WindowActionType.ON_LOCK_ROTATION_STATUS_CHANGE,
-      data: { isLockRotation: isLockRotationStatus }
+      // A pinned window never follows the sensor, whatever the system lock says.
+      data: { isLockRotation: isLockRotationStatus || PickerUtils.isPortraitPinnedTablet() }
     };
   }
 

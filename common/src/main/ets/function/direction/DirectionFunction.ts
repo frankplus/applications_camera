@@ -229,7 +229,8 @@ export class DirectionFunction extends BaseFunction {
       HiLog.i(TAG, 'current status is COLLAPS_STATUS_HALF_COLLAPSED need return.');
       return;
     }
-    this.mDirection = DeviceInfo.isTablet() && this.isLockRotation ? WindowDirection.RIGHT : this.reSetGetDirection();
+    this.mDirection = DeviceInfo.isTablet() && !DeviceInfo.isPortraitNativeTablet() && this.isLockRotation ?
+      WindowDirection.RIGHT : this.reSetGetDirection();
     this.calculateAngle(this.mDirection);
     this.mStoreManager.postMessage(Action.directionChange(this.mDirection, this.mRotate, this.mSettingRotate));
   }

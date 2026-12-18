@@ -48,6 +48,17 @@ export class PickerUtils {
     return GlobalContext.get().getIsPicker();
   }
 
+  /**
+   * On a portrait-native tablet the camera window stays in portrait, as on
+   * phones: only the labels, photos and videos follow the way the device is
+   * held. The preview rotation is set once per session, so a window that
+   * turned under it left the preview a quarter off. The picker lives in
+   * another app's window and is not pinned.
+   */
+  public static isPortraitPinnedTablet(): boolean {
+    return !PickerUtils.getIsPicker() && DeviceInfo.isPortraitNativeTablet();
+  }
+
   // 原始计算方法
   public static getCollapsedPickerSize(height?: number): number {
     // 采用KNN方法计算，K=1

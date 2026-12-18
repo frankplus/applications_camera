@@ -290,7 +290,7 @@ export struct VideoTimer {
     if (AppStorage.get('windowDisplayName') === 'SuperLauncher') {
       return false;
     }
-    if (DeviceInfo.isTablet() && isLockRotation &&
+    if (DeviceInfo.isTablet() && !PickerUtils.isPortraitPinnedTablet() && isLockRotation &&
       !this.isTabletDirectionSameAxisWithOrientation(direction, this.displayInfo.orientation)) {
       return false;
     }

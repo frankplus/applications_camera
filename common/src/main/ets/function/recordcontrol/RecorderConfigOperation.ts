@@ -17,6 +17,7 @@ import lazy { HiLog } from '../../utils/HiLog';
 import camera from '@ohos.multimedia.camera';
 import media from '@ohos.multimedia.media';
 import lazy { DeviceInfo } from '../../component/deviceinfo/DeviceInfo';
+import lazy { PickerUtils } from '../../utils/PickerUtils';
 import lazy { FeatureManager } from '../core/FeatureManager';
 import lazy { FunctionId } from '../core/functionproperty/FunctionId';
 import lazy { WindowDirection } from '../../utils/WindowDirection';
@@ -454,7 +455,8 @@ export class RecorderConfigOperation {
     const windowStatus = WindowService.getInstance().getWindowStatus();
     const isFront: boolean = position === camera.CameraPosition.CAMERA_POSITION_FRONT;
     const sensor: number = CameraAppCapability.getInstance().getCameraOrientation(position);
-    if (sensor < 0 || (isFront && isVideoMirror) || DeviceInfo.isTablet() || DeviceInfo.isPc() ||
+    if (sensor < 0 || (isFront && isVideoMirror) ||
+      (DeviceInfo.isTablet() && !PickerUtils.isPortraitPinnedTablet()) || DeviceInfo.isPc() ||
       DeviceInfo.isTv() || state.get<boolean>('collapsReducer', 'isVdeCollapsed') ||
       state.get<boolean>('collapsReducer', 'isShowLandscape') ||
       windowStatus === window.WindowStatusType.FLOATING || windowStatus === window.WindowStatusType.SPLIT_SCREEN) {

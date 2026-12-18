@@ -1330,9 +1330,15 @@ export struct RouletteZoomView {
     return (this.state.isShowDefault && DeviceInfo.isPhone()) ? 0 : this.state.isShowSemiCollapsed ? 2 : 1;
   }
 
+  // Tablets lay the zoom bar out turned a quarter, like a landscape fold,
+  // unless the panel is portrait-native (then it is laid out as on phones).
+  private isLandscapeTablet(): boolean {
+    return DeviceInfo.isTablet() && !DeviceInfo.isPortraitNativeTablet();
+  }
+
   private getZoomSelfDirectRotateAngle(): number {
     return this.rotateAngle - (this.state.isShowSemiCollapsed ? 180 :
-      ((this.isShowLandscape || DeviceInfo.isTablet()) || this.isShowTricollaps) ? 90 : 0);
+      ((this.isShowLandscape || this.isLandscapeTablet()) || this.isShowTricollaps) ? 90 : 0);
   }
 
   // 更新等效焦距范围
@@ -1436,7 +1442,7 @@ export struct RouletteZoomView {
       this.pickerWindowType !== PickerWindowType.COLLAPSED_HORIZONTAL_FULL) {
       return 29;
     }
-    return (this.isShowLandscape || DeviceInfo.isTablet()) ? QUICK_ZOOM_MARGIN_BOTTOM_28 : 20;
+    return (this.isShowLandscape || this.isLandscapeTablet()) ? QUICK_ZOOM_MARGIN_BOTTOM_28 : 20;
   }
 
   private playColorfulZoomRingLottieAnimation(): void {
@@ -1556,7 +1562,7 @@ export struct RouletteZoomView {
         .rotate({
           angle: this.rotateAngle +
             (this.isShowSemiCollapsed ?
-              -180 : (this.isShowLandscape || DeviceInfo.isTablet() || this.isShowTricollaps) ? -90 : 0)
+              -180 : (this.isShowLandscape || this.isLandscapeTablet() || this.isShowTricollaps) ? -90 : 0)
         })
     }
     .width(QUICK_ZOOM_ITEM_SIZE)
@@ -1710,7 +1716,7 @@ export struct RouletteZoomView {
     .rotate({
       angle: this.rotateAngle +
         (this.isShowSemiCollapsed ?
-          -180 : (this.isShowLandscape || DeviceInfo.isTablet() || this.isShowTricollaps) ? -90 : 0)
+          -180 : (this.isShowLandscape || this.isLandscapeTablet() || this.isShowTricollaps) ? -90 : 0)
     })
   }
 
@@ -1737,7 +1743,7 @@ export struct RouletteZoomView {
       .rotate({
         angle: this.rotateAngle +
           (this.state.isShowSemiCollapsed ?
-            -180 : (this.isShowLandscape || DeviceInfo.isTablet() || this.isShowTricollaps) ? -90 : 0)
+            -180 : (this.isShowLandscape || this.isLandscapeTablet() || this.isShowTricollaps) ? -90 : 0)
       })
       .key(ComponentIdKeys.QUICK_ZOOM_INDEX + index)
       .fontFeature('\"ss01\" on')
@@ -1912,7 +1918,7 @@ export struct RouletteZoomView {
         centerX: '50%',
         centerY: '50%',
         angle: this.rotateAngle +
-          (this.state.isShowSemiCollapsed ? -180 : (this.isShowLandscape || DeviceInfo.isTablet()) ? -90 : 0)
+          (this.state.isShowSemiCollapsed ? -180 : (this.isShowLandscape || this.isLandscapeTablet()) ? -90 : 0)
       })
       .position(this.getBigTextPosition())
       .transition(this.getBigTextAppearDisappearAnim())
@@ -2406,7 +2412,7 @@ export struct RouletteZoomView {
       centerY: '50%',
       angle: this.rotateAngle +
         (this.isShowSemiCollapsed ? -180 :
-          (this.isShowLandscape || DeviceInfo.isTablet()) ? -90 : 0)
+          (this.isShowLandscape || this.isLandscapeTablet()) ? -90 : 0)
     })
     .hitTestBehavior(HitTestMode.Transparent)
   }

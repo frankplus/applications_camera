@@ -14,6 +14,7 @@
  */
 
 import deviceInfo from '@ohos.deviceInfo';
+import display from '@ohos.display';
 import { HiLog } from '../../utils/HiLog';
 
 const TAG = 'DeviceInfo';
@@ -63,6 +64,31 @@ export class DeviceInfo {
   static isTablet(): boolean {
     let deviceType = DeviceInfo.getDeviceType();
     return deviceType === 'tablet';
+  }
+
+  private static portraitNativeTablet: boolean | undefined = undefined;
+
+  /**
+   * A tablet whose panel scans out in portrait (the Volla Tablet, 1600x2560).
+   * The app's tablet paths assume a landscape-native panel (a fixed 270
+   * preview rotation, zoom-bar labels counter-rotated by 90); on a
+   * portrait-native one those must follow the phone rules.
+   */
+  static isPortraitNativeTablet(): boolean {
+    if (DeviceInfo.portraitNativeTablet === undefined) {
+      let result = false;
+      if (DeviceInfo.isTablet()) {
+        try {
+          const d = display.getDefaultDisplaySync();
+          const sideways = (d.rotation as number) % 2 === 1;
+          result = sideways ? d.width > d.height : d.width < d.height;
+        } catch (error) {
+          HiLog.e(TAG, `isPortraitNativeTablet error: ${JSON.stringify(error)}.`);
+        }
+      }
+      DeviceInfo.portraitNativeTablet = result;
+    }
+    return DeviceInfo.portraitNativeTablet;
   }
 
   // 当前代表PC，特指klv

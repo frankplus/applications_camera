@@ -33,7 +33,9 @@ import type { PickerInfo, PositionType, PreviewRotationInfo, Size } from '../../
 import lazy { OutputOperation } from '../../function/outputswitcher/OutputOperation';
 import lazy { OutputType } from '../../function/outputswitcher/OutputType';
 import media from '@ohos.multimedia.media';
+import display from '@ohos.display';
 import lazy { DeviceInfo } from '../../component/deviceinfo/DeviceInfo';
+import lazy { PickerUtils } from '../../utils/PickerUtils';
 import lazy { GlobalContext } from '../../utils/GlobalContext';
 import lazy { PersistType, PreferencesService } from '../../service/preferences/PreferencesService';
 import lazy { SettingFuncDialogItemIndex } from '../../component/settingview/SettingFuncDialogItemIndex';
@@ -1363,6 +1365,32 @@ export class CameraBasicService {
     return this.mCacheVideoResolution;
   }
 
+  /**
+   * The fixed 270 is for tablets whose panel is landscape-native. On a
+   * portrait-native one the rotation to ask for is the display's own, which
+   * getPreviewRotation() adds to the sensor orientation, as on phones. With
+   * 270 there the 4:3 buffer was laid unrotated into the portrait view
+   * (turned a quarter and squeezed).
+   */
+  private getTabletPreviewRotation(): camera.ImageRotation {
+    if (!DeviceInfo.isPortraitNativeTablet()) {
+      return camera.ImageRotation.ROTATION_270;
+    }
+    if (PickerUtils.isPortraitPinnedTablet()) {
+      // The display may still be turning back from a landscape app.
+      return camera.ImageRotation.ROTATION_0;
+    }
+    const QUARTER = 90;
+    let quarterTurns = 0;
+    try {
+      quarterTurns = display.getDefaultDisplaySync().rotation as number;
+    } catch (error) {
+      HiLog.e(TAG, `getTabletPreviewRotation error: ${JSON.stringify(error)}.`);
+    }
+    HiLog.i(TAG, `portrait-native tablet, display rotation ${quarterTurns * QUARTER}.`);
+    return (quarterTurns * QUARTER) as camera.ImageRotation;
+  }
+
   private getPreviewRotationInfo(): PreviewRotationInfo {
     if (DeviceInfo.isTv()) {
       return {
@@ -1373,7 +1401,7 @@ export class CameraBasicService {
     } else if (DeviceInfo.isTablet()) {
       return {
         isNeedSetPreviewRotation: true,
-        previewRotation: camera.ImageRotation.ROTATION_270,
+        previewRotation: this.getTabletPreviewRotation(),
         isDisplayLocked: false
       };
     }
